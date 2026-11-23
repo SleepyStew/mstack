@@ -67,17 +67,19 @@ git clone https://github.com/SleepyStew/mstack ~/Code/mstack
 On Windows, run `setup.ps1` in PowerShell instead.
 
 That links the skills into each harness that is installed, as
-`~/.claude/skills/<name>` and `~/.codex/skills/<name>`, and touches nothing
-else. The instructions and the settings are personal, so each needs a flag:
+`~/.claude/skills/<name>`, `~/.codex/skills/<name>` and, for Antigravity,
+`~/.gemini/config/skills/<name>`, and touches nothing else. The
+instructions and the settings are personal, so each needs a flag:
 
 | `setup.sh`               | `setup.ps1`          | What it adds                                                                                  |
 | ------------------------ | -------------------- | --------------------------------------------------------------------------------------------- |
-| `--apply-instructions` | `-ApplyInstructions` | Links `global/AGENTS.md` in as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`.              |
+| `--apply-instructions` | `-ApplyInstructions` | Links `global/AGENTS.md` in as `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/config/AGENTS.md`. |
 | `--apply-settings`     | `-ApplySettings`     | Merges `claude/settings-overrides.json` into `~/.claude/settings.json`. See [Settings](#settings). |
 | `--all`                | `-All`               | Both of the above. This is what I run on my own machines.                                     |
 | `--dry-run`            | `-DryRun`            | Prints what the run would do and changes nothing. Combine it with the others.                 |
 
-`CLAUDE_CONFIG_DIR` and `CODEX_HOME` are respected when set. On Windows,
+`CLAUDE_CONFIG_DIR` and `CODEX_HOME` are respected when set. Antigravity has
+no such variable, so its folder is always `~/.gemini/config`. On Windows,
 linking the instructions needs Developer Mode or an elevated shell.
 
 - **Files and folders are never deleted.** One already in the way moves to
@@ -93,7 +95,8 @@ loaded.
 
 ### Settings
 
-`--apply-settings` is for Claude Code only. Codex gets no settings.
+`--apply-settings` is for Claude Code only. Codex and Antigravity get no
+settings.
 
 `settings.json` stays a regular file that Claude Code and you can edit, and
 it is copied to the backup folder before a merge changes it. It is merged

@@ -10,6 +10,8 @@ $repo = Split-Path $PSScriptRoot
 $root = Join-Path ([IO.Path]::GetTempPath()) "mstack-test-$([guid]::NewGuid())"
 $claude = Join-Path $root 'claude'
 $codex = Join-Path $root 'codex'
+# Antigravity has no variable for its folder, so USERPROFILE points at the scratch one.
+$antigravity = Join-Path $root '.gemini\config'
 $skills = Join-Path $claude 'skills'
 $elsewhere = Join-Path $root 'elsewhere'
 $settings = Join-Path $claude 'settings.json'
@@ -27,18 +29,20 @@ function Invoke-Setup {
     & (Join-Path $repo 'setup.ps1') @args 6>&1 | ForEach-Object { "$_" }
 }
 
-$saved = $env:CLAUDE_CONFIG_DIR, $env:CODEX_HOME
+$saved = $env:CLAUDE_CONFIG_DIR, $env:CODEX_HOME, $env:USERPROFILE
 $env:CLAUDE_CONFIG_DIR = $claude
 $env:CODEX_HOME = $codex
+$env:USERPROFILE = $root
 
 try {
-    New-Item -ItemType Directory -Force -Path $skills, $codex, $elsewhere, (Join-Path $skills 'theirs') | Out-Null
+    New-Item -ItemType Directory -Force -Path $skills, $codex, $antigravity, $elsewhere, (Join-Path $skills 'theirs') | Out-Null
     [IO.File]::WriteAllText((Join-Path $claude 'CLAUDE.md'), 'mine', $utf8)
 
     Invoke-Setup -All -DryRun | Out-Null
     Assert ((Read-Text (Join-Path $claude 'CLAUDE.md')) -ceq 'mine') 'a dry run leaves CLAUDE.md as it was'
     Assert (-not (Test-Path -LiteralPath (Join-Path $claude 'mstack-backup'))) 'a dry run makes no backup'
     Assert (@(Get-ChildItem -LiteralPath $codex -Force).Count -eq 0) 'a dry run links nothing'
+    Assert (@(Get-ChildItem -LiteralPath $antigravity -Force).Count -eq 0) 'a dry run links nothing for Antigravity'
 
     New-Item -ItemType Junction -Path (Join-Path $skills 'why') -Target $elsewhere | Out-Null
     # A link to a skill that mstack no longer has.
@@ -56,6 +60,7 @@ try {
     Assert ($instructions.LinkType -eq 'SymbolicLink') 'CLAUDE.md is a symbolic link'
     Assert ((Read-Text $instructions.FullName) -ceq (Read-Text (Join-Path $repo 'global\AGENTS.md'))) 'CLAUDE.md reads as global\AGENTS.md'
     Assert ((Get-Item -LiteralPath (Join-Path $codex 'AGENTS.md') -Force).LinkType -eq 'SymbolicLink') 'the Codex AGENTS.md is a symbolic link'
+    Assert ((Get-Item -LiteralPath (Join-Path $antigravity 'AGENTS.md') -Force).LinkType -eq 'SymbolicLink') 'the Antigravity AGENTS.md is a symbolic link'
 
     $backup = @(Get-ChildItem -LiteralPath (Join-Path $claude 'mstack-backup'))
     Assert ($backup.Count -eq 1) 'there is one backup folder'
@@ -63,7 +68,7 @@ try {
     Assert ((Read-Text (Join-Path $backup[0].FullName 'settings.json')) -ceq $seed) 'the old settings.json is in the backup'
 
     foreach ($skill in Get-ChildItem -LiteralPath (Join-Path $repo 'skills') -Directory) {
-        foreach ($harness in $claude, $codex) {
+        foreach ($harness in $claude, $codex, $antigravity) {
             $link = Get-Item -LiteralPath (Join-Path $harness "skills\$($skill.Name)") -Force
             Assert ($link.LinkType -eq 'Junction') "$($link.FullName) is a junction"
             Assert (Test-Path -LiteralPath (Join-Path $link.FullName 'SKILL.md')) "$($link.FullName) leads to the skill"
@@ -99,6 +104,8 @@ try {
     Assert (-not $restored.LinkType -and (Read-Text $restored.FullName) -ceq 'mine') 'remove puts back the CLAUDE.md that setup moved aside'
     Assert (-not (Test-Path -LiteralPath (Join-Path $codex 'AGENTS.md'))) 'remove takes out the Codex AGENTS.md link'
     Assert (@(Get-ChildItem -LiteralPath (Join-Path $codex 'skills') -Force).Count -eq 0) 'remove takes out the Codex skill links'
+    Assert (-not (Test-Path -LiteralPath (Join-Path $antigravity 'AGENTS.md'))) 'remove takes out the Antigravity AGENTS.md link'
+    Assert (@(Get-ChildItem -LiteralPath (Join-Path $antigravity 'skills') -Force).Count -eq 0) 'remove takes out the Antigravity skill links'
     $names = @((Get-ChildItem -LiteralPath $skills -Force).Name)
     Assert ($names.Count -eq 1 -and $names[0] -ceq 'theirs') "remove leaves only the skill that is not from mstack, but found: $names"
     Assert (Test-Path -LiteralPath (Join-Path $repo 'skills\why\SKILL.md')) 'remove leaves the skills in the clone'
@@ -112,10 +119,10 @@ try {
 
     Write-Host "setup.ps1 tests passed on PowerShell $($PSVersionTable.PSVersion)"
 } finally {
-    $env:CLAUDE_CONFIG_DIR, $env:CODEX_HOME = $saved
+    $env:CLAUDE_CONFIG_DIR, $env:CODEX_HOME, $env:USERPROFILE = $saved
     # Links go first. Removing a folder tree in Windows PowerShell can follow
     # a junction and empty the folder it points at.
-    foreach ($folder in $claude, $codex, $skills, (Join-Path $codex 'skills')) {
+    foreach ($folder in $claude, $codex, $antigravity, $skills, (Join-Path $codex 'skills'), (Join-Path $antigravity 'skills')) {
         Get-ChildItem -LiteralPath $folder -Force -ErrorAction SilentlyContinue |
             Where-Object { $_.LinkType } |
             ForEach-Object { $_.Delete() }

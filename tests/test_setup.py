@@ -19,11 +19,14 @@ class Setup(unittest.TestCase):
         self.root = Path(tmp.name)
         self.claude = self.root / "claude"
         self.codex = self.root / "codex"
+        self.antigravity = self.root / ".gemini/config"
         self.claude.mkdir()
         self.codex.mkdir()
+        self.antigravity.mkdir(parents=True)
 
     def run_script(self, name, *args):
-        env = {**os.environ, "CLAUDE_CONFIG_DIR": str(self.claude), "CODEX_HOME": str(self.codex)}
+        # Antigravity has no variable for its folder, so HOME points at the scratch one.
+        env = {**os.environ, "CLAUDE_CONFIG_DIR": str(self.claude), "CODEX_HOME": str(self.codex), "HOME": str(self.root)}
         result = subprocess.run([str(REPO / name), *args], env=env, check=True, capture_output=True, text=True)
         return result.stdout
 
@@ -32,7 +35,7 @@ class Setup(unittest.TestCase):
 
     def test_links_only_the_skills_unless_asked(self):
         self.run_setup()
-        for home in (self.claude, self.codex):
+        for home in (self.claude, self.codex, self.antigravity):
             self.assertEqual([path.name for path in home.iterdir()], ["skills"])
             links = {path.name: os.readlink(path) for path in (home / "skills").iterdir()}
             self.assertEqual(links, {name: str(REPO / "skills" / name) for name in SKILLS})
@@ -41,6 +44,7 @@ class Setup(unittest.TestCase):
         self.run_setup("--apply-instructions")
         self.assertEqual(os.readlink(self.claude / "CLAUDE.md"), str(REPO / "global/AGENTS.md"))
         self.assertEqual(os.readlink(self.codex / "AGENTS.md"), str(REPO / "global/AGENTS.md"))
+        self.assertEqual(os.readlink(self.antigravity / "AGENTS.md"), str(REPO / "global/AGENTS.md"))
         self.assertFalse((self.claude / "settings.json").exists())
 
     def test_dry_run_changes_nothing(self):
@@ -51,6 +55,7 @@ class Setup(unittest.TestCase):
         self.assertEqual([path.name for path in self.claude.iterdir()], ["CLAUDE.md"])
         self.assertEqual((self.claude / "CLAUDE.md").read_text(), "mine")
         self.assertEqual(list(self.codex.iterdir()), [])
+        self.assertEqual(list(self.antigravity.iterdir()), [])
 
     def test_settings_merge_only_when_asked(self):
         (self.claude / "settings.json").write_text('{"theme": "light"}')
@@ -63,6 +68,7 @@ class Setup(unittest.TestCase):
             json.loads((self.claude / "settings.json").read_text(encoding="utf-8")), {"theme": "light", **overrides}
         )
         self.assertFalse((self.codex / "settings.json").exists())
+        self.assertFalse((self.antigravity / "settings.json").exists())
 
     def test_remove_takes_out_only_the_links_into_this_clone(self):
         skills = self.claude / "skills"
@@ -76,6 +82,8 @@ class Setup(unittest.TestCase):
         self.assertEqual(sorted(path.name for path in skills.iterdir()), ["their-link", "theirs"])
         self.assertFalse((self.claude / "CLAUDE.md").is_symlink())
         self.assertEqual(list((self.codex / "skills").iterdir()), [])
+        self.assertEqual(list((self.antigravity / "skills").iterdir()), [])
+        self.assertFalse((self.antigravity / "AGENTS.md").is_symlink())
         self.assertEqual((self.claude / "settings.json").read_text(), settings)
         self.assertNotIn("removed", self.run_script("remove.sh"))
 

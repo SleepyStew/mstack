@@ -1,4 +1,5 @@
-# Take mstack's links out of Claude Code and Codex on Windows. Safe to run again.
+# Take mstack's links out of Claude Code, Codex and Antigravity on Windows.
+# Safe to run again.
 #
 # Only links that point into this clone are removed. Where setup moved a file
 # or folder aside to make room for a link, the newest copy in mstack-backup is
@@ -38,5 +39,6 @@ function Remove-Links($HarnessHome, $Instructions) {
 
 Remove-Links $(if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.claude' }) 'CLAUDE.md'
 Remove-Links $(if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }) 'AGENTS.md'
+Remove-Links (Join-Path $env:USERPROFILE '.gemini\config') 'AGENTS.md'
 
 Write-Host 'Done. settings.json was not touched, and its earlier copies are in mstack-backup. Sessions already running keep what they loaded.'

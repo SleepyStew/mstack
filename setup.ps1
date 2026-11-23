@@ -1,4 +1,5 @@
-# Link mstack's skills into Claude Code and Codex on Windows. Safe to run again.
+# Link mstack's skills into Claude Code, Codex and Antigravity on Windows. Safe
+# to run again.
 #
 # The skills are links into this clone, so `git pull` updates them. Run this
 # again after a pull adds or removes a skill. A file or folder already in the
@@ -162,6 +163,7 @@ function Test-Installed($Command, $HarnessHome) {
 
 $claudeHome = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.claude' }
 $codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
+$antigravityHome = Join-Path $env:USERPROFILE '.gemini\config'
 
 if (Test-Installed 'claude' $claudeHome) {
     Write-Host "Claude Code ($claudeHome)"
@@ -178,6 +180,14 @@ if (Test-Installed 'codex' $codexHome) {
     Add-SkillLinks $codexHome
 } else {
     Write-Host 'Codex: not installed, skipped. Run this again once it is.'
+}
+
+if (Test-Installed 'agy' $antigravityHome) {
+    Write-Host "Antigravity ($antigravityHome)"
+    if ($ApplyInstructions) { Add-Link (Join-Path $repo 'global\AGENTS.md') (Join-Path $antigravityHome 'AGENTS.md') $antigravityHome }
+    Add-SkillLinks $antigravityHome
+} else {
+    Write-Host 'Antigravity: not installed, skipped. Run this again once it is.'
 }
 
 if (-not $ApplyInstructions) {

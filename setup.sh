@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Link mstack's skills into Claude Code and Codex. Safe to run again.
+# Link mstack's skills into Claude Code, Codex and Antigravity. Safe to run
+# again.
 #
 # The skills are symlinks into this clone, so `git pull` updates them. Run
 # this again after a pull adds or removes a skill. A file or folder already in
@@ -87,6 +88,7 @@ installed() {
 
 claude_home="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 codex_home="${CODEX_HOME:-$HOME/.codex}"
+antigravity_home="$HOME/.gemini/config"
 
 if installed claude "$claude_home"; then
   # Checked before the first change, so a machine without it is not left half set up.
@@ -108,6 +110,14 @@ if installed codex "$codex_home"; then
   link_skills "$codex_home"
 else
   echo "Codex: not installed, skipped. Run this again once it is."
+fi
+
+if installed agy "$antigravity_home"; then
+  echo "Antigravity ($antigravity_home)"
+  if $apply_instructions; then link "$repo/global/AGENTS.md" "$antigravity_home/AGENTS.md" "$antigravity_home"; fi
+  link_skills "$antigravity_home"
+else
+  echo "Antigravity: not installed, skipped. Run this again once it is."
 fi
 
 if ! $apply_instructions; then

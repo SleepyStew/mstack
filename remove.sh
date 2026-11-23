@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Take mstack's links out of Claude Code and Codex. Safe to run again.
+# Take mstack's links out of Claude Code, Codex and Antigravity. Safe to run
+# again.
 #
 # Only links that point into this clone are removed. Where setup moved a file
 # or folder aside to make room for a link, the newest copy in mstack-backup is
@@ -37,5 +38,6 @@ unlink_all() {
 
 unlink_all "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" CLAUDE.md
 unlink_all "${CODEX_HOME:-$HOME/.codex}" AGENTS.md
+unlink_all "$HOME/.gemini/config" AGENTS.md
 
 echo "Done. settings.json was not touched, and its earlier copies are in mstack-backup. Sessions already running keep what they loaded."
