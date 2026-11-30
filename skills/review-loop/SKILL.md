@@ -2,7 +2,6 @@
 name: review-loop
 description: Use when the user says "review loop" or "sol loop".
 ---
-
 # Review loop
 
 Have OpenAI's GPT Sol review your code changes in a loop, usually before you
@@ -131,12 +130,7 @@ budget ends. Show both sides in two or three lines each, and let the user
 decide. The budget ending is not approval.
 
 Do not push during the loop. After agreement, push only if the user asked
-you to push, ship or update the PR. If you push to a PR, add this line above
-the model blurb:
-
-`Reviewed with review-loop: <N> rounds with <model>. Sol verdict: approved`.
-
-Add `on <effort>` only if you verified the effort.
+you to push, ship or update the PR.
 
 Report the rounds, the model, what Sol changed, the diff size before and
 after, the fixed and declined findings with reasons, the usage if it was
