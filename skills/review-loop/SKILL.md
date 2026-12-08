@@ -48,8 +48,8 @@ in the brief any check that is missing or that failed before this change.
 
 ## 2. Start Sol
 
-In T3, call `orchestrator_capabilities`. Pick the latest Sol unless the user
-named a version, and do not hardcode an ID. If the chosen Sol exposes a
+In T3, call `orchestrator_capabilities`. Pick Sol 6.1 unless the user named
+a version, and take its ID from that list. If the chosen Sol exposes a
 reasoning effort, pass `high`, or the effort the user asked for. Record the
 provider, model and effort only if they are exposed. Use `delegate_task` in
 every round, with `role: "review"` and `mode: "async"`. Save the `taskId`,
