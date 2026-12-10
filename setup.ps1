@@ -184,7 +184,11 @@ if (Test-Installed 'codex' $codexHome) {
 
 if (Test-Installed 'agy' $antigravityHome) {
     Write-Host "Antigravity ($antigravityHome)"
-    if ($ApplyInstructions) { Add-Link (Join-Path $repo 'global\AGENTS.md') (Join-Path $antigravityHome 'AGENTS.md') $antigravityHome }
+    if ($ApplyInstructions) {
+        # Antigravity reads its instructions from the folder above its config.
+        $gemini = Join-Path $env:USERPROFILE '.gemini'
+        Add-Link (Join-Path $repo 'global\AGENTS.md') (Join-Path $gemini 'AGENTS.md') $gemini
+    }
     Add-SkillLinks $antigravityHome
 } else {
     Write-Host 'Antigravity: not installed, skipped. Run this again once it is.'

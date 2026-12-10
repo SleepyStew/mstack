@@ -38,6 +38,7 @@ unlink_all() {
 
 unlink_all "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" CLAUDE.md
 unlink_all "${CODEX_HOME:-$HOME/.codex}" AGENTS.md
+unlink_all "$HOME/.gemini" AGENTS.md
 unlink_all "$HOME/.gemini/config" AGENTS.md
 
 echo "Done. settings.json was not touched, and its earlier copies are in mstack-backup. Sessions already running keep what they loaded."

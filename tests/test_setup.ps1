@@ -60,7 +60,7 @@ try {
     Assert ($instructions.LinkType -eq 'SymbolicLink') 'CLAUDE.md is a symbolic link'
     Assert ((Read-Text $instructions.FullName) -ceq (Read-Text (Join-Path $repo 'global\AGENTS.md'))) 'CLAUDE.md reads as global\AGENTS.md'
     Assert ((Get-Item -LiteralPath (Join-Path $codex 'AGENTS.md') -Force).LinkType -eq 'SymbolicLink') 'the Codex AGENTS.md is a symbolic link'
-    Assert ((Get-Item -LiteralPath (Join-Path $antigravity 'AGENTS.md') -Force).LinkType -eq 'SymbolicLink') 'the Antigravity AGENTS.md is a symbolic link'
+    Assert ((Get-Item -LiteralPath (Join-Path $root '.gemini\AGENTS.md') -Force).LinkType -eq 'SymbolicLink') 'the Antigravity AGENTS.md is a symbolic link'
 
     $backup = @(Get-ChildItem -LiteralPath (Join-Path $claude 'mstack-backup'))
     Assert ($backup.Count -eq 1) 'there is one backup folder'
@@ -104,7 +104,7 @@ try {
     Assert (-not $restored.LinkType -and (Read-Text $restored.FullName) -ceq 'mine') 'remove puts back the CLAUDE.md that setup moved aside'
     Assert (-not (Test-Path -LiteralPath (Join-Path $codex 'AGENTS.md'))) 'remove takes out the Codex AGENTS.md link'
     Assert (@(Get-ChildItem -LiteralPath (Join-Path $codex 'skills') -Force).Count -eq 0) 'remove takes out the Codex skill links'
-    Assert (-not (Test-Path -LiteralPath (Join-Path $antigravity 'AGENTS.md'))) 'remove takes out the Antigravity AGENTS.md link'
+    Assert (-not (Test-Path -LiteralPath (Join-Path $root '.gemini\AGENTS.md'))) 'remove takes out the Antigravity AGENTS.md link'
     Assert (@(Get-ChildItem -LiteralPath (Join-Path $antigravity 'skills') -Force).Count -eq 0) 'remove takes out the Antigravity skill links'
     $names = @((Get-ChildItem -LiteralPath $skills -Force).Name)
     Assert ($names.Count -eq 1 -and $names[0] -ceq 'theirs') "remove leaves only the skill that is not from mstack, but found: $names"

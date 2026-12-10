@@ -73,13 +73,14 @@ instructions and the settings are personal, so each needs a flag:
 
 | `setup.sh`               | `setup.ps1`          | What it adds                                                                                  |
 | ------------------------ | -------------------- | --------------------------------------------------------------------------------------------- |
-| `--apply-instructions` | `-ApplyInstructions` | Links `global/AGENTS.md` in as `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/config/AGENTS.md`. |
+| `--apply-instructions` | `-ApplyInstructions` | Links `global/AGENTS.md` in as `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/AGENTS.md`. |
 | `--apply-settings`     | `-ApplySettings`     | Merges `claude/settings-overrides.json` into `~/.claude/settings.json`. See [Settings](#settings). |
 | `--all`                | `-All`               | Both of the above. This is what I run on my own machines.                                     |
 | `--dry-run`            | `-DryRun`            | Prints what the run would do and changes nothing. Combine it with the others.                 |
 
 `CLAUDE_CONFIG_DIR` and `CODEX_HOME` are respected when set. Antigravity has
-no such variable, so its folder is always `~/.gemini/config`. On Windows,
+no such variable, so its skills always go in `~/.gemini/config` and its
+instructions in `~/.gemini`, the only place it reads them from. On Windows,
 linking the instructions needs Developer Mode or an elevated shell.
 
 - **Files and folders are never deleted.** One already in the way moves to

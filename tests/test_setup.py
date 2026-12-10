@@ -44,7 +44,7 @@ class Setup(unittest.TestCase):
         self.run_setup("--apply-instructions")
         self.assertEqual(os.readlink(self.claude / "CLAUDE.md"), str(REPO / "global/AGENTS.md"))
         self.assertEqual(os.readlink(self.codex / "AGENTS.md"), str(REPO / "global/AGENTS.md"))
-        self.assertEqual(os.readlink(self.antigravity / "AGENTS.md"), str(REPO / "global/AGENTS.md"))
+        self.assertEqual(os.readlink(self.root / ".gemini/AGENTS.md"), str(REPO / "global/AGENTS.md"))
         self.assertFalse((self.claude / "settings.json").exists())
 
     def test_dry_run_changes_nothing(self):
@@ -56,6 +56,7 @@ class Setup(unittest.TestCase):
         self.assertEqual((self.claude / "CLAUDE.md").read_text(), "mine")
         self.assertEqual(list(self.codex.iterdir()), [])
         self.assertEqual(list(self.antigravity.iterdir()), [])
+        self.assertEqual([path.name for path in (self.root / ".gemini").iterdir()], ["config"])
 
     def test_settings_merge_only_when_asked(self):
         (self.claude / "settings.json").write_text('{"theme": "light"}')
@@ -83,7 +84,7 @@ class Setup(unittest.TestCase):
         self.assertFalse((self.claude / "CLAUDE.md").is_symlink())
         self.assertEqual(list((self.codex / "skills").iterdir()), [])
         self.assertEqual(list((self.antigravity / "skills").iterdir()), [])
-        self.assertFalse((self.antigravity / "AGENTS.md").is_symlink())
+        self.assertFalse((self.root / ".gemini/AGENTS.md").is_symlink())
         self.assertEqual((self.claude / "settings.json").read_text(), settings)
         self.assertNotIn("removed", self.run_script("remove.sh"))
 

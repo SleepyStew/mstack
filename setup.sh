@@ -114,7 +114,10 @@ fi
 
 if installed agy "$antigravity_home"; then
   echo "Antigravity ($antigravity_home)"
-  if $apply_instructions; then link "$repo/global/AGENTS.md" "$antigravity_home/AGENTS.md" "$antigravity_home"; fi
+  if $apply_instructions; then
+    # Antigravity reads its instructions from the folder above its config.
+    link "$repo/global/AGENTS.md" "$HOME/.gemini/AGENTS.md" "$HOME/.gemini"
+  fi
   link_skills "$antigravity_home"
 else
   echo "Antigravity: not installed, skipped. Run this again once it is."

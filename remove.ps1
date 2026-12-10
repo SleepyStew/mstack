@@ -39,6 +39,7 @@ function Remove-Links($HarnessHome, $Instructions) {
 
 Remove-Links $(if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.claude' }) 'CLAUDE.md'
 Remove-Links $(if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }) 'AGENTS.md'
+Remove-Links (Join-Path $env:USERPROFILE '.gemini') 'AGENTS.md'
 Remove-Links (Join-Path $env:USERPROFILE '.gemini\config') 'AGENTS.md'
 
 Write-Host 'Done. settings.json was not touched, and its earlier copies are in mstack-backup. Sessions already running keep what they loaded.'
